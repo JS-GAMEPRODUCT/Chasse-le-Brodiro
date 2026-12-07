@@ -1,0 +1,15 @@
+node_modules/
+.npm/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.tmp
+*.tmp.png
+.vscode/
+.idea/
+__pycache__/
+*.exe
+tools/*.exe

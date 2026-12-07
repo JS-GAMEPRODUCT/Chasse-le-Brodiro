@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prévisualisation sprites — Chasse le Brodiro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --cream: #fff8e7; --gold: #ffd24a; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Nunito, system-ui, sans-serif;
+      background: #122018;
+      color: var(--cream);
+      padding: 24px 16px 48px;
+    }
+    h1 {
+      font-family: Bangers, cursive;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      text-align: center;
+      margin: 0 0 8px;
+    }
+    h2.section {
+      font-family: Bangers, cursive;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      margin: 28px auto 12px;
+      max-width: 1200px;
+      font-size: 1.6rem;
+    }
+    .sub { text-align: center; opacity: 0.8; margin-bottom: 20px; font-size: 0.95rem; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 22px;
+    }
+    .toolbar label {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 800; font-size: 0.9rem;
+    }
+    .toolbar input { accent-color: var(--gold); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px; max-width: 1200px; margin: 0 auto;
+    }
+    .card {
+      border-radius: 16px; overflow: hidden;
+      border: 2px solid rgba(255,210,74,0.35); background: #0d1a12;
+    }
+    .card h3 {
+      margin: 0; padding: 10px 12px; font-size: 0.85rem; font-weight: 800;
+      background: rgba(0,0,0,0.35); border-bottom: 1px solid rgba(255,255,255,0.08);
+      word-break: break-all;
+    }
+    .stage {
+      height: 220px; display: flex; align-items: center; justify-content: center;
+      background-size: cover; background-position: center;
+    }
+    .stage.bg-check {
+      background-image:
+        linear-gradient(45deg, #333 25%, transparent 25%),
+        linear-gradient(-45deg, #333 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #333 75%),
+        linear-gradient(-45deg, transparent 75%, #333 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #222;
+    }
+    .stage.bg-sky { background: linear-gradient(180deg, #6ec8ff, #c8e8ff 55%, #58b34a); }
+    .stage.bg-dark { background: #050a08; }
+    .stage.bg-white { background: #f4f4f0; }
+    .stage.bg-magenta { background: #ff00aa; }
+    .stage img, .stage canvas {
+      max-width: 88%; max-height: 88%; object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+    }
+    .meta {
+      padding: 8px 12px 12px; font-size: 0.78rem; opacity: 0.75;
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    a.back { display: block; text-align: center; margin-top: 28px; color: var(--gold); font-weight: 800; }
+  </style>
+</head>
+<body>
+  <h1>Prévisualisation des sprites</h1>
+  <p class="sub">Découpage, transparence et animations — page temporaire</p>
+
+  <div class="toolbar" role="group" aria-label="Fond">
+    <label><input type="radio" name="bg" value="check" checked /> Damier</label>
+    <label><input type="radio" name="bg" value="sky" /> Ciel / mare</label>
+    <label><input type="radio" name="bg" value="dark" /> Noir</label>
+    <label><input type="radio" name="bg" value="white" /> Blanc</label>
+    <label><input type="radio" name="bg" value="magenta" /> Magenta</label>
+  </div>
+
+  <h2 class="section">Animations (pack 3)</h2>
+  <div id="anim-grid" class="grid"></div>
+
+  <h2 class="section">Sprites statiques</h2>
+  <div id="grid" class="grid"></div>
+
+  <a class="back" href="index.html">← Retour au jeu</a>
+
+  <script type="module">
+    import { SPRITE_KEYS, SPRITE_CACHE_VER } from './js/spriteLoader.js';
+    import { ANIM } from './js/animation.js';
+
+    let currentBg = 'check';
+    const stageClass = (bg) => `stage bg-${bg}`;
+
+    function makeCard(title) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `<h3>${title}</h3>`;
+      const stage = document.createElement('div');
+      stage.className = stageClass(currentBg);
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      card.appendChild(stage);
+      card.appendChild(meta);
+      return { card, stage, meta };
+    }
+
+    function buildStatic() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      for (const key of SPRITE_KEYS) {
+        const { card, stage, meta } = makeCard(`${key}.png`);
+        const img = new Image();
+        img.alt = key;
+        img.src = `assets/sprites/play/${key}.png?v=${SPRITE_CACHE_VER}`;
+        img.onload = () => { meta.innerHTML = `<span>${img.naturalWidth}×${img.naturalHeight}</span><span>PNG</span>`; };
+        img.onerror = () => { meta.innerHTML = `<span style="color:#ff7a7a">MANQUANT</span>`; };
+        stage.appendChild(img);
+        grid.appendChild(card);
+      }
+    }
+
+    function buildAnims() {
+      const grid = document.getElementById('anim-grid');
+      grid.innerHTML = '';
+      const sequences = [
+        { name: 'Vol (loop 11 fps)', clip: ANIM.fly },
+        { name: 'Course (loop 10 fps)', clip: ANIM.run },
+        { name: 'Impact (one-shot ~0.45s)', clip: ANIM.hit },
+      ];
+
+      for (const seq of sequences) {
+        const { card, stage, meta } = makeCard(seq.name);
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 200;
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        const frames = [];
+        let loaded = 0;
+        meta.textContent = 'chargement…';
+
+        seq.clip.keys.forEach((key, i) => {
+          const img = new Image();
+          img.src = `assets/sprites/animations/${key}.png?v=${SPRITE_CACHE_VER}`;
+          img.onload = () => {
+            frames[i] = img;
+            loaded += 1;
+            if (loaded === seq.clip.keys.length) {
+              meta.innerHTML = `<span>${seq.clip.keys.length} frames · ${seq.clip.fps} fps</span><span>${seq.clip.loop ? 'LOOP' : 'ONCE'}</span>`;
+              let frame = 0;
+              let acc = 0;
+              let last = performance.now();
+              let playing = true;
+              const tick = (now) => {
+                const dt = Math.min(0.05, (now - last) / 1000);
+                last = now;
+                if (playing) {
+                  acc += dt;
+                  const dur = 1 / seq.clip.fps;
+                  while (acc >= dur) {
+                    acc -= dur;
+                    frame += 1;
+                    if (frame >= frames.length) {
+                      if (seq.clip.loop) frame = 0;
+                      else { frame = frames.length - 1; playing = false; setTimeout(() => { frame = 0; playing = true; }, 600); }
+                    }
+                  }
+                }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const f = frames[frame];
+                if (f) {
+                  const maxH = 160;
+                  const aspect = f.naturalWidth / f.naturalHeight;
+                  const h = maxH;
+                  const w = h * aspect;
+                  ctx.drawImage(f, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                }
+                requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }
+          };
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    document.querySelectorAll('input[name="bg"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        currentBg = input.value;
+        document.querySelectorAll('.stage').forEach((el) => { el.className = stageClass(currentBg); });
+      });
+    });
+
+    buildAnims();
+    buildStatic();
+  </script>
+</body>
+</html>

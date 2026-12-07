@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a5f2a" />
+  <title>Chasse le Brodiro ! — Édition 5LE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Chasse le Brodiro"></canvas>
+
+    <div id="hud" class="hidden" aria-live="polite">
+      <div class="hud-bar">
+        <div class="hud-stat">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Niveau</span>
+          <span id="hud-level" class="hud-value">1</span>
+        </div>
+        <div class="hud-timer">
+          <div id="hud-time-bar" class="hud-time-bar"></div>
+          <span id="hud-time" class="hud-time-num">60</span>
+        </div>
+        <div class="hud-stat hud-stat-right">
+          <span class="hud-label">Record</span>
+          <span id="hud-record" class="hud-value">0</span>
+        </div>
+        <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause">❚❚</button>
+        <button id="btn-sound-hud" class="hud-btn" type="button" aria-label="Son" aria-pressed="true">🔊</button>
+      </div>
+      <div class="hud-combo-row">
+        <span id="hud-combo">Combo 0</span>
+        <span id="hud-mult">x1</span>
+      </div>
+      <div id="countdown-fx" class="countdown-fx hidden"></div>
+      <div id="event-banner" class="event-banner hidden"></div>
+      <div id="toast-msg" class="toast-msg hidden"></div>
+    </div>
+
+    <section id="screen-menu" class="screen menu-screen">
+      <div class="menu-bg" aria-hidden="true"></div>
+      <div class="menu-fx" id="menu-fx" aria-hidden="true"></div>
+      <div class="menu-content">
+        <p class="edition-tag">Édition 5LE — Serveur 2204</p>
+        <h1 class="logo">
+          <span>CHASSE LE</span>
+          <span class="logo-accent">BRODIRO !</span>
+        </h1>
+        <p class="record-line">Record : <strong id="menu-record">0</strong></p>
+        <nav class="menu-actions" aria-label="Menu principal">
+          <button id="btn-play" class="btn btn-play" type="button">JOUER</button>
+          <button id="btn-leaderboard" class="btn btn-secondary" type="button">CLASSEMENT</button>
+          <button id="btn-howto" class="btn btn-secondary" type="button">COMMENT JOUER</button>
+          <button id="btn-settings" class="btn btn-ghost" type="button">PARAMÈTRES</button>
+        </nav>
+      </div>
+    </section>
+
+    <section id="screen-leaderboard" class="screen overlay hidden">
+      <div class="panel">
+        <h2>Classement</h2>
+        <p class="panel-note">Records locaux uniquement</p>
+        <ul class="stat-list">
+          <li><span>Meilleur score</span><strong id="lb-best">0</strong></li>
+          <li><span>Meilleur combo</span><strong id="lb-combo">0</strong></li>
+          <li><span>Parties jouées</span><strong id="lb-games">0</strong></li>
+        </ul>
+        <button id="btn-lb-back" class="btn btn-secondary" type="button">RETOUR</button>
+      </div>
+    </section>
+
+    <section id="screen-howto" class="screen overlay hidden">
+      <div class="panel">
+        <h2>Comment jouer</h2>
+        <ul class="howto-list">
+          <li>Touche des Brodiro pour gagner des points</li>
+          <li>Vise les <strong>horloges bonus</strong> pour gagner du temps</li>
+          <li>Un tir raté ou un <strong>faux Brodiro</strong> fait perdre du temps</li>
+          <li>Plus tu touches, plus le <strong>niveau</strong> monte et plus ils apparaissent</li>
+        </ul>
+        <button id="btn-howto-back" class="btn btn-secondary" type="button">RETOUR</button>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen overlay hidden">
+      <div class="panel">
+        <h2>Paramètres</h2>
+        <button id="btn-sound" class="btn btn-secondary" type="button" aria-pressed="true">
+          <span id="sound-label">Son : ON</span>
+        </button>
+        <button id="btn-settings-back" class="btn btn-ghost" type="button">RETOUR</button>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen overlay hidden">
+      <div class="panel">
+        <h2>Pause</h2>
+        <button id="btn-resume" class="btn btn-play" type="button">REPRENDRE</button>
+        <button id="btn-quit" class="btn btn-ghost" type="button">QUITTER</button>
+      </div>
+    </section>
+
+    <section id="screen-end" class="screen overlay hidden">
+      <div class="panel">
+        <p id="end-new-record" class="end-new-record hidden">NOUVEAU RECORD !</p>
+        <h2>Fin de partie</h2>
+        <p id="end-title" class="end-title">Nourrisseur de canards</p>
+        <p id="end-score" class="end-score">0</p>
+        <ul class="stat-list">
+          <li><span>Niveau atteint</span><strong id="end-level">1</strong></li>
+          <li><span>Brodiro touchés</span><strong id="end-hits">0</strong></li>
+          <li><span>Précision</span><strong id="end-accuracy">0%</strong></li>
+          <li><span>Meilleur combo</span><strong id="end-combo">0</strong></li>
+          <li><span>Record</span><strong id="end-record">0</strong></li>
+        </ul>
+        <button id="btn-replay" class="btn btn-play" type="button">REJOUER</button>
+        <button id="btn-share" class="btn btn-secondary" type="button">PARTAGER</button>
+        <button id="btn-menu" class="btn btn-ghost" type="button">MENU</button>
+        <p id="share-feedback" class="share-feedback hidden">Score copié !</p>
+      </div>
+    </section>
+
+    <div id="loader" class="loader">
+      <div class="loader-inner">
+        <p class="loader-title">Chasse le Brodiro !</p>
+        <div class="loader-bar"><div id="loader-fill"></div></div>
+        <p id="loader-text">Chargement…</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
